@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interport | Global Bullet Train Network</title>
+    <style>
+        :root {
+            --primary: #00e5ff;
+            --secondary: #7000ff;
+            --dark: #0a0a16;
+            --card-bg: #12122c;
+            --text: #ffffff;
+            --text-muted: #8b8bba;
+            --map-bg: #1a1a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--secondary), var(--dark));
+            padding: 4rem 2rem;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        header p {
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        nav {
+            background-color: rgba(10, 10, 22, 0.9);
+            position: sticky;
+            top: 0;
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            margin: 0 1.5rem;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            margin-bottom: 4rem;
+            padding-top: 2rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid var(--primary);
+            padding-left: 10px;
+            color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 229, 255, 0.1);
+        }
+
+        /* Map Styles */
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background-color: var(--map-bg);
+            border-radius: 12px;
+            border: 2px solid var(--secondary);
+            overflow: hidden;
+        }
+
+        .world-map-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        /* Route Simulator Styles */
+        .simulator {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--secondary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        select, button {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 6px;
+            border: none;
+            font-size: 1rem;
+        }
+
+        select {
+            background-color: var(--dark);
+            color: #fff;
+            border: 1px solid var(--text-muted);
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .route-output {
+            margin-top: 2rem;
+            background-color: var(--dark);
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            margin: 1.5rem 0;
+            padding-left: 20px;
+            border-left: 3px dashed var(--primary);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .timeline-item.ocean::before {
+            background-color: gold;
+            box-shadow: 0 0 8px gold;
+        }
+
+        .timeline-item.continent-cap::before {
+            background-color: var(--secondary);
+            box-shadow: 0 0 8px var(--secondary);
+            width: 14px;
+            height: 14px;
+            left: -28px;
+            top: 4px;
+        }
+
+        .price-tag {
+            font-size: 1.3rem;
+            color: #00ff66;
+            font-weight: bold;
+            margin-top: 1rem;
+            text-align: right;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>INTERPORT</h1>
+        <p>The Ultimate Continental Bullet Train Network</p>
+    </header>
+
+    <nav>
+        <a href="#about">About</a>
+        <a href="#map">Global Map</a>
+        <a href="#system">Hub System</a>
+        <a href="#booking">Simulator</a>
+    </nav>
+
+    <div class="container">
+        
+        <section id="about">
+            <h2>The Future of Travel</h2>
+            <p>Interport bridges continents, cultures, and countries using ultra-high-speed vacuum tube bullet trains. Forget airport lines and heavy carbon footprints. Interport delivers seamless, lightning-fast transit across the globe on a single unified rail network.</p>
+        </section>
+
+        <section id="map">
+            <h2>Interport Continent Capitals</h2>
+            <p style="margin-bottom: 1.5rem;">The backbone of our trans-oceanic network relies on these 6 major Continent Capitals to launch trains across the globe.</p>
+            
+            <div class="map-container">
+                <img src="world-map.png" class="world-map-img" alt="Global Network Background">
+            </div>
+        </section>
+
+        <section id="system">
+            <h2>The Hub Hierarchy System</h2>
+            <p>To keep transit efficient, Interport funnels passengers safely from local towns to international lines using an organized step-by-step hub architecture:</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>1. Local & State Hubs</h3>
+                    <p>Your journey begins at your local station, which swiftly shuttles you straight to your regional State Hub.</p>
+                </div>
+                <div class="card">
+                    <h3>2. Capital Gateways</h3>
+                    <p>From the State Hub, you zoom directly to the Country Capital, which feeds into the massive Continental Capital station.</p>
+                </div>
+                <div class="card">
+                    <h3>3. Trans-Oceanic Lines</h3>
+                    <p>Continental Capitals launch the major bullet trains across the ocean, stopping at vital global check-points before reaching your destination continent.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="booking">
+            <h2>Dynamic Route Simulator</h2>
+            <div class="simulator">
+                <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Select your origin and destination to see the exact hub hierarchy your train will take.</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="departure">Departure Station:</label>
+                        <select id="departure">
+                            <option value="warrnambool">Warrnambool (Australia)</option>
+                            <option value="charlotte">Charlotte (USA)</option>
+                            <option value="munich">Munich (Germany)</option>
+                            <option value="osaka">Osaka (Japan)</option>
+                            <option value="rio">Rio de Janeiro (Brazil)</option>
+                            <option value="lagos">Lagos (Nigeria)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="destination">Destination Station:</label>
+                        <select id="destination">
+                            <option value="charlotte">Charlotte (USA)</option>
+                            <option value="warrnambool">Warrnambool (Australia)</option>
+                            <option value="munich">Munich (Germany)</option>
+                            <option value="osaka">Osaka (Japan)</option>
+                            <option value="rio">Rio de Janeiro (Brazil)</option>
+                            <option value="lagos">Lagos (Nigeria)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="generateRoute()">Generate Itinerary</button>
+
+                <div id="routeOutput" class="route-output">
+                    <h3>Generated Itinerary</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">System Route Hierarchy Protocol engaged.</p>
+                    
+                    <div class="timeline" id="timelineContainer">
+                        </div>
+
+                    <div class="price-tag" id="priceDisplay"></div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Interport Global Rail Project. Built for School Exhibition.</p>
+    </footer>
+
+    <script>
+        // Database of local stations and their exact hub hierarchy
+        const stationData = {
+            warrnambool: { name: "Warrnambool", state: "Melbourne", country: "Sydney", continentCap: "Canberra", continent: "Oceania" },
+            charlotte: { name: "Charlotte", state: "Raleigh", country: "New York", continentCap: "Washington D.C.", continent: "North America" },
+            munich: { name: "Munich", state: "Bavaria Hub", country: "Frankfurt", continentCap: "Berlin", continent: "Europe" },
+            osaka: { name: "Osaka", state: "Kansai Hub", country: "Tokyo", continentCap: "New Delhi", continent: "Asia" },
+            rio: { name: "Rio de Janeiro", state: "Rio State Hub", country: "São Paulo", continentCap: "Brasília", continent: "South America" },
+            lagos: { name: "Lagos", state: "Lagos State Hub", country: "Abuja Local", continentCap: "Abuja (Continental)", continent: "Africa" }
+        };
+
+        // All Continent Capitals used for trans-oceanic routing
+        const allContinents = ["Canberra", "Abuja (Continental)", "Berlin", "Washington D.C.", "Brasília", "New Delhi"];
+
+        function generateRoute() {
+            const depKey = document.getElementById('departure').value;
+            const destKey = document.getElementById('destination').value;
+            const output = document.getElementById('routeOutput');
+            const timeline = document.getElementById('timelineContainer');
+            
+            // Clear previous timeline
+            timeline.innerHTML = '';
+
+            if (depKey === destKey) {
+                alert("Departure and Destination cannot be the same!");
+                return;
+            }
+
+            const origin = stationData[depKey];
+            const dest = stationData[destKey];
+            
+            let html = '';
+
+            // 1. Origin Ascent (Local -> State -> Country -> Continent)
+            html += `<div class="timeline-item"><strong>Origin:</strong> ${origin.name} Station</div>`;
+            if(origin.state) html += `<div class="timeline-item"><strong>State Hub:</strong> ${origin.state}</div>`;
+            if(origin.country) html += `<div class="timeline-item"><strong>Country Capital:</strong> ${origin.country}</div>`;
+            html += `<div class="timeline-item continent-cap"><strong>Continent Capital (Departure):</strong> ${origin.continentCap}</div>`;
+
+            // 2. Trans-Oceanic / International Stops
+            // If they are on different continents, simulate international stops
+            if (origin.continent !== dest.continent) {
+                // Just picking 1 or 2 random other continent capitals for the "world tour" feel
+                let possibleStops = allContinents.filter(c => c !== origin.continentCap && c !== dest.continentCap);
+                
+                // Add first stop
+                html += `<div class="timeline-item ocean"><strong>Trans-Oceanic Stop:</strong> ${possibleStops[0]} Hub</div>`;
+                
+                // If it's a long trip (e.g. Oceania to North America), add a second stop
+                if ((origin.continent === "Oceania" && dest.continent === "North America") || 
+                    (origin.continent === "North America" && dest.continent === "Oceania")) {
+                    html += `<div class="timeline-item ocean"><strong>Trans-Oceanic Stop:</strong> ${possibleStops[1]} Hub</div>`;
+                }
+            }
+
+            // 3. Destination Descent (Continent -> Country -> State -> Local)
+            html += `<div class="timeline-item continent-cap"><strong>Destination Continent Capital:</strong> ${dest.continentCap}</div>`;
+            if(dest.country) html += `<div class="timeline-item"><strong>Destination Country Capital:</strong> ${dest.country}</div>`;
+            if(dest.state) html += `<div class="timeline-item"><strong>Destination State Hub:</strong> ${dest.state}</div>`;
+            html += `<div class="timeline-item"><strong>Final Destination:</strong> ${dest.name} Station</div>`;
+
+            // Render HTML
+            timeline.innerHTML = html;
+
+            // Calculate Price in "Points" based on complexity
+            let basePrice = 150; // Base local price
+            if (origin.continent !== dest.continent) basePrice += 300; // Intercontinental fee
+            
+            // Add some randomness so every ticket feels uniquely priced
+            let finalPrice = basePrice + Math.floor(Math.random() * 85);
+            
+            document.getElementById('priceDisplay').innerText = `Total Ticket Cost: ${finalPrice} Points ($${finalPrice} USD)`;
+            
+            // Show and scroll to result
+            output.style.display = 'block';
+            output.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
